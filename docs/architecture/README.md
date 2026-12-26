@@ -1,6 +1,6 @@
 # InkSync architecture phase (P0)
 
-Status: P0 is done and slices S1.1 to S1.4 are built in `apps/`. The experiments in [`experiments/`](../../experiments) are throwaway evidence.
+Status: P0 is done, and P1 and P2 are built in `apps/` and `packages/`. The experiments in [`experiments/`](../../experiments) are throwaway evidence.
 
 | Question | Document |
 |---|---|

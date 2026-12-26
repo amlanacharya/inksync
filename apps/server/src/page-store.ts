@@ -28,6 +28,12 @@ export const loadPage = async (db: Db | Tx, pageId: string): Promise<{ seq: stri
   return { seq: rows.at(-1)?.seq ?? "0", updates: rows.map((r) => new Uint8Array(r.payload)) };
 };
 
+export const openDoc = async (db: Db | Tx, pageId: string): Promise<Y.Doc> => {
+  const doc = new Y.Doc();
+  (await loadPage(db, pageId)).updates.forEach((u) => Y.applyUpdate(doc, u));
+  return doc;
+};
+
 export const compactPage = async (db: Db, pageId: string, threshold = COMPACT_AFTER): Promise<boolean> => {
   const { rows } = await db.query("select count(*)::int as waiting from page_update where page_id = $1", [pageId]);
   if (rows[0].waiting < threshold) return false;

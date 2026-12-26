@@ -23,8 +23,17 @@ No dates are given. Order comes from dependencies.
 - **S1.2**: "S1.2" tests in both.
 - **S1.3**: "S1.3" and "R22" browser tests. Not done: real devices, Safari and Firefox.
 - **S1.4**: `page-store.test.ts`, "S1.4" browser tests, including five kills in a row. Not done: disk full. A database that refuses writes stands in for it.
+- **S1.5**: "S1.5" browser test. Not done: print to paper.
+- **S1.6**: `packages/content/tests`, `apps/server/tests/content.test.ts`, "S1.6" browser test. Imports make a new notebook at once; preview and destination come with S3.3.
+- **S1.7**: "S1.7" server tests. The worker runs inside the server process. Not done: disk full.
+- **S1.8**: "S1.8" server tests and `npm run licences`.
+- **S2.1**: "S2.x" browser tests. Equations have no fallback picture, since Markdown readers show the formula itself.
+- **S2.2 to S2.4**: browser tests and `render.spec.ts`. Plots are drawn by InkSync, not function-plot ([ADR 7](adr/0007-math-and-plots.md)).
+- **S2.5**: "S2.5" browser test and `visuals.test.ts`. A wireframe is a sketch with a screen size; it has no ready-made parts.
+- **S2.6**: "S2.6" browser test with a mouse. Not done: a real tablet and pen.
+- **S2.7**: "S2.7" browser test and the content import tests.
+- **S2.8**: "S2.6 and S2.8" browser test.
 
-Continuous integration was planned for S1.8 and is already in place.
 
 ## P2: visual learning
 

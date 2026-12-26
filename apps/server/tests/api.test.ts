@@ -109,7 +109,7 @@ describe("S1.2 notebooks and pages", () => {
     const { body: expired } = await p.call("POST", `/api/notebooks/${p.notebook}/pages`, { title: "expired" });
     await server.db.query("update page set deleted_at = now() - interval '29 days' where id = $1", [recent.id]);
     await server.db.query("update page set deleted_at = now() - interval '31 days' where id = $1", [expired.id]);
-    expect(await purgeExpired(server.db)).toEqual({ notebooks: 0, pages: 1 });
+    expect(await purgeExpired(server.db)).toEqual({ notebooks: [], pages: 1 });
     const left = (await p.call("GET", `/api/notebooks/${p.notebook}`)).body.pages.map((x: { title: string }) => x.title);
     expect(left).toEqual(["Page 1", "recent"]);
   });

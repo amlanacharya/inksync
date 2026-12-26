@@ -23,3 +23,9 @@ Tiptap's Markdown extension is beta. In E1 it changed 8 of 41 sample blocks. It 
 - Tiptap alone: silent loss.
 - Markdown text as the live document: exact, but gives up rich editing and structured visuals.
 - ProseMirror with markdown-it, the handoff's fallback: the same loss without the check.
+
+## Change, 2026-12-26
+
+Building S1.6 showed that Tiptap's Markdown writer also does not escape typed text: a paragraph reading `# x` or `$5 and $6` came back as a heading or a formula. InkSync now uses remark both to read and to write, converting its syntax tree to and from the editor's JSON (`packages/content/src/markdown.ts`). `@tiptap/markdown` is not used. The rule is unchanged: a block that cannot be written back with the same meaning is kept as source.
+
+Colours (added after P2) are stored as names. Text colour is `<span data-color="red">`, a coloured highlight is `<mark data-color="green">`, and the yellow highlight stays `==text==`. Other HTML is still kept as source. A page's colour is in its entry in `notebook.json`. Other Markdown viewers show the words without the colour.

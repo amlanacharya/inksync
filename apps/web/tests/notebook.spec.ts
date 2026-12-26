@@ -1,3 +1,6 @@
+import { copyFile, mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { createNotebook, expect, paper, saveState, test } from "./app.ts";
 
@@ -105,6 +108,48 @@ test("S1.3: switches to the readable font and remembers it", async ({ app, page 
   await page.reload();
   await expect(paper(page)).toBeVisible();
   expect(await family()).not.toContain("Kalam");
+});
+
+test("offers an install's own handwriting font and remembers the choice", async ({ app, page }) => {
+  await mkdir(join(app.data, "fonts"), { recursive: true });
+  // Any real font will do as a stand-in for someone's own.
+  await copyFile(createRequire(import.meta.url).resolve("@fontsource/kalam/files/kalam-latin-400-normal.woff2"), join(app.data, "fonts/my-hand.woff2"));
+  await app.signUp(page);
+  await createNotebook(page, "Mine");
+  const family = () => paper(page).evaluate((e) => getComputedStyle(e).fontFamily);
+  await page.getByRole("button", { name: "My hand" }).click();
+  expect(await family()).toContain("My Hand");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "My hand" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "My hand" }).click();
+  expect(await family()).not.toContain("My Hand");
+});
+
+test("colours text, highlights, boxes a heading and tints the page", async ({ app, page }) => {
+  await app.signUp(page);
+  await createNotebook(page, "Colours");
+  // The editor hears of a keyboard selection a moment later, and no person reaches the list that quickly.
+  const pick = async (name: string, value: string) => { await page.waitForTimeout(100); await page.getByRole("combobox", { name }).selectOption(value); };
+  await paper(page).pressSequentially("Challenges");
+  await page.getByRole("button", { name: "Heading 2" }).click();
+  await paper(page).press("Shift+Home");
+  await pick("Text colour", "red");
+  const word = paper(page).locator('h2 span[data-color="red"]');
+  await expect(word).toHaveCSS("border-top-style", "solid");
+  await paper(page).press("End");
+  await paper(page).press("Enter");
+  await paper(page).pressSequentially("border security");
+  await paper(page).press("Shift+Home");
+  await pick("Highlight colour", "green");
+  await expect(paper(page).locator('mark[data-color="green"]')).toHaveText("border security");
+  await pick("Page colour", "blue");
+  const background = () => paper(page).evaluate((e) => getComputedStyle(e).backgroundImage);
+  expect(await background()).toContain("rgb(232, 243, 252)");
+  await expect(saveState(page)).toHaveText("Saved");
+  await page.reload();
+  await expect(word).toHaveText("Challenges");
+  await expect(paper(page).locator('mark[data-color="green"]')).toHaveText("border security");
+  expect(await background()).toContain("rgb(232, 243, 252)");
 });
 
 test("S1.4: nothing is lost when the server is killed while typing", async ({ app, page, browser }) => {

@@ -57,8 +57,7 @@ export const change = async (db: Db, table: "notebook" | "page", id: string, { t
        deleted_at = case when $4::boolean is null then deleted_at when $4 then coalesce(deleted_at, now()) end
      where id = $1 returning ${FIELDS}`, [id, title ?? null, archived ?? null, deleted ?? null])).rows[0];
 
-export const purgeExpired = async (db: Db): Promise<{ notebooks: number; pages: number }> => {
-  const remove = (table: string) =>
-    db.query(`delete from ${table} where deleted_at < now() - make_interval(days => $1)`, [RECOVERY_DAYS]).then((r) => r.rowCount ?? 0);
-  return { notebooks: await remove("notebook"), pages: await remove("page") };
+export const purgeExpired = async (db: Db): Promise<{ notebooks: string[]; pages: number }> => {
+  const remove = (table: string) => db.query(`delete from ${table} where deleted_at < now() - make_interval(days => $1) returning id`, [RECOVERY_DAYS]);
+  return { notebooks: (await remove("notebook")).rows.map((r) => r.id), pages: (await remove("page")).rowCount ?? 0 };
 };

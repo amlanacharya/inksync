@@ -22,3 +22,7 @@ function-plot compiles text through `new Function`. The page policy blocks that,
 
 - Allowing `unsafe-eval`: weakens protection everywhere.
 - Plotly: about 40 times larger than the d3 modules.
+
+## Change, 2026-12-26
+
+Graphs, vectors and charts are drawn by a small SVG writer of InkSync's own (`apps/web/src/visuals/render.ts`) with the same checked evaluator, and function-plot and uPlot are not used. One function then produces both what is on screen and the picture in the export, and no text is ever turned into code. The cost: no zooming or hovering on a graph.

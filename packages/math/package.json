@@ -1,0 +1,1 @@
+{"name":"@inksync/math","version":"0.0.0","private":true,"type":"module","license":"MIT","exports":"./src/index.ts","dependencies":{"mathjs":"15.3.0"}}

@@ -47,6 +47,16 @@ const MIGRATIONS = [`
   create table page_snapshot (
     page_id uuid primary key references page (id) on delete cascade,
     seq bigint not null, state bytea not null, updated_at timestamptz not null default now());
+`, `
+  create table asset (
+    notebook_id uuid not null references notebook (id) on delete cascade,
+    path text not null, bytes bytea not null, primary key (notebook_id, path));
+  create table history (
+    notebook_id uuid primary key references notebook (id) on delete cascade,
+    fingerprint text not null, commit_id text, committed_at timestamptz, problem text);
+  create table page_text (
+    page_id uuid primary key references page (id) on delete cascade,
+    seq bigint not null, body text not null);
 `];
 
 export const migrate = (db: Db) =>
