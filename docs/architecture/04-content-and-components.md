@@ -10,7 +10,7 @@ visuals/<block id>.json       version 2: one visual definition
 assets/<name>                 fallback images and imported images
 ```
 
-JSON Schemas are in [schemas/](schemas), generated from `experiments/src/content-model.ts`. They move to a shared package in S1.1.
+JSON Schemas are in [schemas/](schemas), generated from `experiments/src/content-model.ts`. They move to `packages/shared` in S1.6, the first slice that reads or writes these files.
 
 A visual in Markdown looks like this. It reads correctly on GitHub or in a plain editor:
 

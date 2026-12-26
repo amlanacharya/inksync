@@ -1,6 +1,6 @@
 # InkSync architecture phase (P0)
 
-Status: ready for review. No production code exists yet. The experiments in [`experiments/`](../../experiments) are throwaway evidence.
+Status: P0 is done and slices S1.1 to S1.4 are built in `apps/`. The experiments in [`experiments/`](../../experiments) are throwaway evidence.
 
 | Question | Document |
 |---|---|
@@ -25,8 +25,8 @@ The proposed stack works, with five changes that the experiments forced:
 
 ## Not yet proven
 
-- Speech recognition accuracy and speed, and PDF layout conversion. Both need model files from a host this environment could not reach.
+- Speech with Hinglish and technical terms, and import of real documents. Speech was measured on 120 public English clips, half of them Indian English lectures, and PDF layout on one generated file ([results](07-experiments.md#speech-and-pdf)).
 - Behaviour on real tablets and pens, and in Safari and Firefox. Pointer input was simulated in Chromium.
 - Latency over a real network. Measurements are loopback only.
 
-P1 does not depend on the first item. P3 does, and cannot start until that evidence exists.
+P1 does not depend on the first item. P3 does: slice S3.0 collects that evidence.

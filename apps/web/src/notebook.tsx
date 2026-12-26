@@ -77,7 +77,7 @@ export const NotebookView = ({ notebookId, pageId, onSignedOut }: { notebookId: 
         <button onClick={() => go("/")}>Notebooks</button>
         <h1>{notebook.title}</h1>
         <button className="pages-button" aria-expanded={listShown} aria-controls="pages" onClick={() => setListShown(!listShown)}>Pages</button>
-        <button aria-pressed={font === "readable"} onClick={toggleFont}>Readable font</button>
+        <button aria-label="Readable font" title="Readable font" aria-pressed={font === "readable"} onClick={toggleFont}>Aa</button>
       </header>
       <nav id="pages" aria-label="Pages" className={listShown ? "shown" : ""}>
         <ol>{current.map((p) => (

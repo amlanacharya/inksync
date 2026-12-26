@@ -46,3 +46,25 @@ These are loopback times with small documents. They show that writing before ack
 ## Running them
 
 See [`experiments/README.md`](../../experiments/README.md).
+
+## Speech and PDF
+
+Run later than the rest, once the model hosts could be reached.
+
+faster-whisper on 4 CPU cores, int8, beam 5, 60 clips per set. Lower is better in both columns.
+
+| Model | Speech | Words wrong | Seconds of work per second of audio |
+|---|---|---|---|
+| base.en | Read English (LibriSpeech, one speaker) | 8.6% | 0.14 |
+| base.en | Indian English lectures (NPTEL, 60 speakers) | 16.7% | 0.15 |
+| small.en | Read English | 4.6% | 0.32 |
+| small.en | Indian English lectures | 15.5% | 0.30 |
+
+- small.en takes twice as long and is barely better on Indian English. The model choice (D6) stays open until technical terms are measured.
+- NPTEL transcripts write numbers and symbols differently from the model, which counts as errors. The true rate is probably lower, by an unknown amount.
+- small.en was timed while other light work ran, so its speed is slightly pessimistic.
+- Not measured: Hinglish, the effect of a glossary, noisy rooms, and larger models.
+
+docling converted a generated two-page PDF with the right headings, table, page numbers and an image placeholder. It took 132 seconds including the model download. Real documents, scans and multi-column pages are not tested.
+
+Source: `experiments/python/measure_speech.py`, `experiments/results/e11-speech.json`, `e7-pdf-import.json`.

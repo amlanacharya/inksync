@@ -1,3 +1,8 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+const BUILT_WEB = resolve(import.meta.dirname, "../../web/dist");
+
 export type Config = {
   port: number; host: string; databaseUrl: string; publicUrl: string; secret: string;
   signUp: "first" | "open"; trustProxy: boolean; webRoot: string | null;
@@ -14,6 +19,6 @@ export const readConfig = (env: NodeJS.ProcessEnv): Config => {
   return {
     port: Number(env.PORT ?? 3000), host: env.HOST ?? "127.0.0.1", databaseUrl: need("DATABASE_URL"),
     publicUrl: new URL(need("PUBLIC_URL")).origin, secret,
-    signUp: env.SIGN_UP === "open" ? "open" : "first", trustProxy: env.TRUST_PROXY === "true", webRoot: env.WEB_ROOT ?? null,
+    signUp: env.SIGN_UP === "open" ? "open" : "first", trustProxy: env.TRUST_PROXY === "true", webRoot: env.WEB_ROOT ? resolve(env.WEB_ROOT) : existsSync(BUILT_WEB) ? BUILT_WEB : null,
   };
 };

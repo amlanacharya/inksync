@@ -17,6 +17,15 @@ No dates are given. Order comes from dependencies.
 | S1.7 | Local Git snapshots | R06, R15 | S1.6 | Kill the worker between steps, history has one commit | T08 | Disk full, stale worker | Turn the worker off, content stays in the database |
 | S1.8 | Search titles and text, continuous integration, licence report | R05 | S1.4 | Find a word on a page added a moment ago | T01 | No results, index rebuild | Index can be rebuilt |
 
+### Built so far
+
+- **S1.1**: `apps/server/tests/api.test.ts`, "S1.1" tests in `apps/web/tests/notebook.spec.ts`. Not done: password reset. Needs mail or an owner command.
+- **S1.2**: "S1.2" tests in both.
+- **S1.3**: "S1.3" and "R22" browser tests. Not done: real devices, Safari and Firefox.
+- **S1.4**: `page-store.test.ts`, "S1.4" browser tests, including five kills in a row. Not done: disk full. A database that refuses writes stands in for it.
+
+Continuous integration was planned for S1.8 and is already in place.
+
 ## P2: visual learning
 
 | Slice | Delivers | Requirements | Depends on | Demonstration | Tests | Failure cases | Rollback |

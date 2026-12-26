@@ -18,3 +18,5 @@ python -m venv .venv && .venv/bin/pip install torch torchvision --index-url http
 ```
 
 Use an empty database: the tests create tables, and one of them renames a table for a moment to imitate an outage. Results are written to `results/`. The PDF layout test is skipped when its models cannot be downloaded.
+
+`python/measure_speech.py` measures faster-whisper on public speech samples. It downloads models and samples, and is not part of the test run.

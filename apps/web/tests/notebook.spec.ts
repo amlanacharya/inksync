@@ -125,6 +125,33 @@ test("S1.4: nothing is lost when the server is killed while typing", async ({ ap
   await expect(paper(fresh)).toHaveText("Before the crash. Typed during the crash, one letter at a time. ");
 });
 
+test("S1.4: five kills in a row, with two tabs open, leave both tabs and the server equal", async ({ app, page, context }) => {
+  await app.signUp(page);
+  await createNotebook(page, "Crash");
+  const second = await context.newPage();
+  await second.goto(page.url());
+  await expect(paper(second)).toBeVisible();
+  const words: string[] = [];
+  for (let round = 0; round < 5; round++) {
+    const [a, b] = [`a${round}`, `b${round}`];
+    words.push(a, b);
+    const typing = [[page, a], [second, b]] as const;
+    const done = Promise.all(typing.map(([tab, word]) => paper(tab).pressSequentially(`${word} `, { delay: 15 })));
+    await page.waitForTimeout(20 * round);
+    await app.kill();
+    await done;
+    await app.start();
+    for (const tab of [page, second]) await expect(saveState(tab)).toHaveText("Saved", { timeout: 20_000 });
+  }
+  await expect.poll(async () => await paper(page).innerText() === await paper(second).innerText()).toBe(true);
+  const before = await paper(page).innerText();
+  // Two people typing at one spot may interleave letters, so every letter is counted, not every word.
+  const letters = (text: string) => [...text.replace(/\s/g, "")].sort().join("");
+  expect(letters(before)).toBe(letters(words.join("")));
+  await page.reload();
+  await expect(paper(page)).toHaveText(before);
+});
+
 test("S1.4: text shown as saved survives a kill even if the tab is gone", async ({ app, page, browser }) => {
   await app.signUp(page);
   await createNotebook(page, "Crash");

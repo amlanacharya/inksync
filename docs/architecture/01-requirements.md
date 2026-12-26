@@ -33,4 +33,4 @@ Each has a default that work can continue on. "Needed by" is the first slice whe
 | D6 | Which speech model is the default, and which hardware is the minimum. | Decide from measurements, not before. | S3.1 |
 | D7 | Note font. | Kalam. It is closest to the reference image and the only candidate that also covers Hindi. | S1.3 |
 
-The MIT default is compatible with every package chosen in [02-packages.md](02-packages.md). No licence file is added until D1 is answered.
+The MIT default is compatible with every package chosen in [02-packages.md](02-packages.md). On 2026-12-26 the owner accepted the defaults for D1, D2, D4 and D7 by starting P1 with them. D3, D5 and D6 are still open.

@@ -27,9 +27,9 @@ Checked on 2026-12-26 against the npm and PyPI registries, the installed source,
 | Sign-in | better-auth | 1.7.32 | MIT | no | Candidate. Needs a security review in S1.1. |
 | Database | PostgreSQL, pg | 16, 8.23.1 | PostgreSQL, MIT | yes | |
 | Git | system Git | 2.43 | GPL-2.0, separate program | yes | |
-| Document conversion | docling | 2.159.2 | MIT | Word only | Model weights list [CDLA-Permissive-2.0 and Apache-2.0](https://huggingface.co/docling-project/docling-models). |
+| Document conversion | docling | 2.159.2 | MIT | Word, one PDF | Model weights list [CDLA-Permissive-2.0 and Apache-2.0](https://huggingface.co/docling-project/docling-models). |
 | Scanned pages | rapidocr-onnxruntime | 1.4.4 | Apache-2.0 | yes | Its models are inside the package. The line now continues as `rapidocr` 3, which downloads them. |
-| Speech | faster-whisper | 1.2.1 | MIT | no | Last release 2025-10-31. Its engine, CTranslate2, was updated on 2026-12-24. |
+| Speech | faster-whisper | 1.2.1 | MIT | yes | Last release 2025-10-31. Its engine, CTranslate2, was updated on 2026-12-24. |
 | Note font | Kalam | | OFL-1.1 | yes | Lacks Greek and arrows, so those fall back to the readable font. |
 
 ## Not chosen

@@ -17,8 +17,8 @@ Likelihood is judged before the mitigation. "Evidence" points to the experiment 
 | K11 | Hostile SVG or Mermaid attacks a reader | Medium | Severe | Clean, then show only as an image, strict policy | E6 | Safari and Firefox untested |
 | K12 | A formula runs code or hangs the page | Medium | Severe | Allowlist, size and sample limits | E5 | |
 | K13 | A hostile document exhausts the worker | Medium | Outage | Checks before parsing, memory and time limits, no network | E7 | Container limits still to be tested (S3.4) |
-| K14 | PDF layout is converted wrongly | High for complex pages | Wrong notes | Review beside the original, page image kept when unsure | **None yet** | Open |
-| K15 | Speech is slow on CPU, or poor with Indian English and technical terms | Unknown | Feature unusable | Glossary, model choice, whisper.cpp as alternative | **None yet** | Open: blocks P3 |
+| K14 | PDF layout is converted wrongly | High for complex pages | Wrong notes | Review beside the original, page image kept when unsure | One generated PDF: headings, table and pages correct. No real documents yet | Open: S3.0 |
+| K15 | Speech is slow on CPU, or poor with Indian English and technical terms | Unknown | Feature unusable | Glossary, model choice, whisper.cpp as alternative | Faster than real time on 4 cores. 15.5% of words wrong on Indian English lectures. Hinglish and glossary untested | Open: S3.0 |
 | K16 | Handwriting makes documents large | Medium | Slow loading | One document per page, compaction, packed strokes if needed | E3: about 20 bytes a point | Long pages untested |
 | K17 | Palm contact or pen latency on real tablets | Medium | Poor writing feel | Pen takes priority over touch while in use | Simulated only | Device test in S2.6 |
 | K18 | Revoked people keep Git access | Certain by design | Privacy | Sharing screen says that Git access is managed at the remote | None needed | Copies already cloned cannot be recalled |

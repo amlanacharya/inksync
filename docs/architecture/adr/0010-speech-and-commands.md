@@ -8,7 +8,7 @@ Speech must work without a paid service, and a misheard word must never change a
 
 ## Decision
 
-- Audio goes to the Python worker on the same host. faster-whisper is the candidate engine.
+- Audio goes to the Python worker on the same host. faster-whisper is the candidate engine. It ran faster than real time on 4 CPU cores ([measurements](../07-experiments.md#speech-and-pdf)).
 - Dictation text is inserted exactly as reviewed, at the position saved when recording began. If that position is gone, the person is asked.
 - Commands are a separate mode with a fixed list. They only produce a preview.
 - A phrase that does not match completely shows the transcript and choices.
