@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -105,5 +105,17 @@ describe("S1.8 search", () => {
     expect((await who.call("GET", `/api/search?q=${encodeURIComponent("ढाल")}`)).body).toHaveLength(1);
     expect((await who.call("GET", "/api/search?q=100%25")).body).toEqual([]);
     expect((await (await user()).call("GET", "/api/search?q=backprop")).body).toEqual([]);
+  });
+});
+
+describe("own handwriting font", () => {
+  it("is served only to a signed-in person, and only when the install has one", async () => {
+    expect((await person(server).raw("/api/fonts/my-hand")).statusCode).toBe(401);
+    const who = await user();
+    expect((await who.raw("/api/fonts/my-hand")).statusCode).toBe(204);
+    mkdirSync(join(dataDir, "fonts"), { recursive: true });
+    writeFileSync(join(dataDir, "fonts/my-hand.woff2"), "wOF2");
+    const found = await who.raw("/api/fonts/my-hand");
+    expect([found.statusCode, found.headers["content-type"], found.body]).toEqual([200, "font/woff2", "wOF2"]);
   });
 });

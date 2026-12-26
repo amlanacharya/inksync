@@ -1,5 +1,7 @@
 import fastifyStatic from "@fastify/static";
 import { Change, Create, type ErrorCode } from "@inksync/shared";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fromNodeHeaders } from "better-auth/node";
 import fastify, { LogController, type FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -131,6 +133,15 @@ export const createApp = async (config: Config, { logger = true }: { logger?: bo
     // A file opened directly gets no script, network or same origin access.
     return reply.header("content-security-policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'")
       .header("content-type", type ? `image/${type === "svg" ? "svg+xml" : type === "jpg" ? "jpeg" : type}` : "text/plain; charset=utf-8").send(row.bytes);
+  });
+  // A person's own handwriting font stays with the install's data, never in the source tree.
+  app.get("/api/fonts/my-hand", async (request, reply) => {
+    await user(request);
+    const font = await readFile(join(config.dataDir, "fonts/my-hand.woff2")).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    return font ? reply.header("content-type", "font/woff2").send(font) : reply.status(204).send();
   });
   app.get("/api/search", async (request) => {
     const userId = await user(request);

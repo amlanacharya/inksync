@@ -73,6 +73,8 @@ dialog .actions { justify-content: flex-end; }
 }
 .paper:focus-visible { outline-width: 2px; outline-offset: -2px; }
 .font-hand .paper { font-family: Kalam, "Comic Sans MS", cursive; }
+/* Small letters in a hand-made font are low, so it is set larger. Kalam fills in what it lacks, such as Hindi. */
+.font-mine .paper { font-family: "My Hand", Kalam, cursive; font-size: 1.45rem; }
 .font-readable .paper { font-family: system-ui, sans-serif; font-size: 1.1rem; }
 .paper > * { margin: 0 0 var(--rule); }
 .paper :is(h1, h2, h3) { font-size: 1.6rem; line-height: var(--rule); font-weight: 700; }

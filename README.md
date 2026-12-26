@@ -6,6 +6,7 @@ Working today:
 
 - Sign-in, notebooks and pages, typed notes with a handwriting-style font, and saving that survives a server crash
 - A continuous view and a sheet view
+- Your own handwriting as a font, if you add one
 - Equations, graphs with sliders, vectors, charts, Mermaid diagrams, SVG pictures, sketches, wireframes and handwriting
 - Markdown import and zip export, a local Git history for every notebook, and search
 
@@ -26,6 +27,8 @@ npm start                   # http://localhost:3000
 The first account created is the owner. After that, sign-up is closed unless `SIGN_UP=open`. There is no password reset yet, because InkSync does not send mail.
 
 To reach it from another device, put an HTTPS reverse proxy in front and set `PUBLIC_URL` to its address. The proxy must pass WebSocket connections on `/live`.
+
+To write in your own hand, put a WOFF2 font of it at `data/fonts/my-hand.woff2` (or under `DATA_DIR`) and reload. A "My hand" button appears. Everyone who signs in to that install can use it, and characters it lacks are drawn in Kalam.
 
 Back up the PostgreSQL database. It is the only complete copy. Each notebook also has a bare Git repository under `data/` (or `DATA_DIR`), updated every 30 seconds, which you can clone to read its history. Purged notebooks are removed from there too.
 

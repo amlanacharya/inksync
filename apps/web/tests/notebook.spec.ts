@@ -1,3 +1,6 @@
+import { copyFile, mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { createNotebook, expect, paper, saveState, test } from "./app.ts";
 
@@ -105,6 +108,21 @@ test("S1.3: switches to the readable font and remembers it", async ({ app, page 
   await page.reload();
   await expect(paper(page)).toBeVisible();
   expect(await family()).not.toContain("Kalam");
+});
+
+test("offers an install's own handwriting font and remembers the choice", async ({ app, page }) => {
+  await mkdir(join(app.data, "fonts"), { recursive: true });
+  // Any real font will do as a stand-in for someone's own.
+  await copyFile(createRequire(import.meta.url).resolve("@fontsource/kalam/files/kalam-latin-400-normal.woff2"), join(app.data, "fonts/my-hand.woff2"));
+  await app.signUp(page);
+  await createNotebook(page, "Mine");
+  const family = () => paper(page).evaluate((e) => getComputedStyle(e).fontFamily);
+  await page.getByRole("button", { name: "My hand" }).click();
+  expect(await family()).toContain("My Hand");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "My hand" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "My hand" }).click();
+  expect(await family()).not.toContain("My Hand");
 });
 
 test("S1.4: nothing is lost when the server is killed while typing", async ({ app, page, browser }) => {

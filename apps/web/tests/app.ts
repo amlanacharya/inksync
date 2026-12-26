@@ -14,7 +14,7 @@ const freePort = () => new Promise<number>((resolve) => {
   const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address() as AddressInfo; s.close(() => resolve(port)); });
 });
 
-export type App = { url: string; db: pg.Client; start: () => Promise<void>; kill: () => Promise<void>; signUp: (page: Page) => Promise<string> };
+export type App = { url: string; data: string; db: pg.Client; start: () => Promise<void>; kill: () => Promise<void>; signUp: (page: Page) => Promise<string> };
 
 // A real server process on its own database, so that a test can kill it the way a crash would.
 export const test = base.extend<{ app: App }>({
@@ -51,7 +51,7 @@ export const test = base.extend<{ app: App }>({
       return email;
     };
     await start();
-    await use({ url, db, start, kill, signUp });
+    await use({ url, data, db, start, kill, signUp });
     await kill();
     await rm(data, { recursive: true, force: true });
     await db.end();

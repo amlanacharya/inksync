@@ -5,6 +5,7 @@ import { PageEditor, type Layout } from "./editor.tsx";
 import { useLivePage, type SaveState } from "./live-page.ts";
 import { go } from "./route.ts";
 import { ConfirmDialog, Problem, TitleDialog } from "./ui.tsx";
+import { useMyHand } from "./my-hand.ts";
 
 const STATES: Record<SaveState, string> = {
   opening: "Opening", saved: "Saved", saving: "Saving", reconnecting: "Reconnecting", unsaved: "Not saved yet",
@@ -52,6 +53,7 @@ export const NotebookView = ({ notebookId, pageId, onSignedOut }: { notebookId: 
   const [listShown, setListShown] = useState(false);
   const [font, setFont] = useState(() => localStorage.getItem("inksync.font") ?? "hand");
 
+  const myHand = useMyHand();
   const [layout, setLayout] = useState<Layout>(() => (localStorage.getItem("inksync.layout") === "pages" ? "pages" : "continuous"));
 
   const run = useCallback(async (work: () => Promise<unknown>, after?: () => void) => {
@@ -79,7 +81,8 @@ export const NotebookView = ({ notebookId, pageId, onSignedOut }: { notebookId: 
   const change = (id: string, c: Change) => run(() => api.changePage(id, c));
   // A page can be opened only once the reloaded list contains it.
   const addPage = (title: string) => { let id = ""; return run(async () => { ({ id } = await api.createPage(notebookId, title)); }, () => show(id)); };
-  const toggleFont = () => { const next = font === "hand" ? "readable" : "hand"; localStorage.setItem("inksync.font", next); setFont(next); };
+  // Each font button switches its font on, or goes back to the standard handwriting.
+  const toggleFont = (choice: "mine" | "readable") => { const next = font === choice ? "hand" : choice; localStorage.setItem("inksync.font", next); setFont(next); };
   const toggleLayout = () => { const next = layout === "pages" ? "continuous" : "pages"; localStorage.setItem("inksync.layout", next); setLayout(next); };
   const others = (title: string, items: Item[], action: string, c: Change) => items.length > 0 && (
     <details><summary>{title} ({items.length})</summary>
@@ -97,7 +100,8 @@ export const NotebookView = ({ notebookId, pageId, onSignedOut }: { notebookId: 
         <HistoryState notebookId={notebookId} />
         <a className="button" href={`/api/notebooks/${notebookId}/export`} download={`${notebook.title}.zip`} aria-label="Export notebook">Export</a>
         <button aria-label="Page view" aria-pressed={layout === "pages"} onClick={toggleLayout}>Sheets</button>
-        <button aria-label="Readable font" title="Readable font" aria-pressed={font === "readable"} onClick={toggleFont}>Aa</button>
+        {myHand && <button aria-pressed={font === "mine"} onClick={() => toggleFont("mine")}>My hand</button>}
+        <button aria-label="Readable font" title="Readable font" aria-pressed={font === "readable"} onClick={() => toggleFont("readable")}>Aa</button>
       </header>
       <nav id="pages" aria-label="Pages" className={listShown ? "shown" : ""}>
         <ol>{current.map((p) => (
