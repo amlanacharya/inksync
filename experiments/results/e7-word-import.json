@@ -1,0 +1,35 @@
+{
+  "headingLevelsInDocument": {
+    "Vector similarity": 1,
+    "Results": 2
+  },
+  "seconds": 0.4,
+  "checks": {
+    "docling": {
+      "heading": true,
+      "subheading": true,
+      "bold": true,
+      "list": true,
+      "table": true,
+      "image": true,
+      "equation": true,
+      "inserted_text_kept": true,
+      "deleted_text_leaked": false,
+      "comment_text_leaked": false
+    },
+    "mammoth": {
+      "heading": true,
+      "subheading": true,
+      "bold": true,
+      "list": true,
+      "table": true,
+      "image": true,
+      "equation": false,
+      "inserted_text_kept": true,
+      "deleted_text_leaked": false,
+      "comment_text_leaked": false
+    }
+  },
+  "doclingMarkdown": "## Vector similarity\n\nCosine similarity measures **directional** alignment.\n\n### Results\n\n- Normalise the vectors\n- Take the dot product\n\n| Method   |   Recall |   nDCG |\n|----------|----------|--------|\n| BM25     |     0.61 |   0.48 |\n| Dense    |     0.74 |   0.59 |\n\n<!-- image -->\n\nThe learning rate is INSERTEDWORD\n\n$$x^{2}$$",
+  "doclingPictures": 1
+}
