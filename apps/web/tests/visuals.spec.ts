@@ -1,3 +1,4 @@
+import { strFromU8, unzipSync } from "fflate";
 import { createNotebook, expect, paper, saveState, test } from "./app.ts";
 import type { Page } from "@playwright/test";
 
@@ -119,7 +120,11 @@ test("S2.5: two tabs draw on one sketch and both shapes stay", async ({ app, pag
   await expect.poll(() => shapes(page)).toBeGreaterThan(1);
   await expect.poll(async () => (await shapes(second)) === (await shapes(page))).toBe(true);
   await expect(saveState(page)).toHaveText("Saved");
-  await page.screenshot({ path: "test-results/sketch.png" });
+  // Each rectangle has the size that was dragged, which fails if the canvas misjudges where it is on a scrolled page.
+  const exported = await (await page.request.get(`${app.url}/api/notebooks/${page.url().split("/")[4]}/export`)).body();
+  const definition = Object.entries(unzipSync(new Uint8Array(exported))).find(([name]) => name.startsWith("visuals/"))![1];
+  const sizes = (JSON.parse(strFromU8(definition)).payload.elements as { width: number; height: number }[]).map((e) => [e.width, e.height]);
+  expect(sizes).toEqual([[100, 80], [100, 80]]);
   expect(problems).toEqual([]);
 });
 

@@ -10,7 +10,7 @@ visuals/<block id>.json       version 2: one visual definition
 assets/<name>                 fallback images and imported images
 ```
 
-JSON Schemas are in [schemas/](schemas), generated from `experiments/src/content-model.ts`. They move to `packages/shared` in S1.6, the first slice that reads or writes these files.
+JSON Schemas are in [schemas/](schemas), generated from `experiments/src/content-model.ts`. The code that reads and writes them is in `packages/content`.
 
 A visual in Markdown looks like this. It reads correctly on GitHub or in a plain editor:
 
@@ -58,7 +58,7 @@ web ──HTTP──▶ api ──▶ PostgreSQL ◀── git worker ──▶ 
 
 | Component | Owns | Must not |
 |---|---|---|
-| `packages/content` | Schemas, upgrades, Markdown import, export, block ids | Touch the network, disk or database |
+| `packages/content` | Editor schema, upgrades, Markdown import, export, block ids | Touch the network, disk or database |
 | `packages/math` | Expression checking, sampling | Evaluate anything outside the allowlist |
 | `apps/web` | Editing, rendering, recording | Decide permissions, contact other hosts |
 | `apps/server`: api | Sign-in, permissions, jobs, search, assets | Edit page content directly |

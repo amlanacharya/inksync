@@ -17,7 +17,9 @@ export const mermaidSvg = async (id: string, source: string): Promise<Drawn> => 
   try {
     await mermaid.parse(source);
     const { svg } = await mermaid.render(`m-${id}`, source);
-    return svgSource(svg.replace(/(<svg[^>]*?)width="100%"/, (_all, open: string) => open));
+    const cleaned = svgSource(svg.replace(/(<svg[^>]*?)width="100%"/, (_all, open: string) => open));
+    // What the policy strips from a generated diagram is of no interest to the person.
+    return cleaned.ok ? { ok: true, svg: cleaned.svg } : cleaned;
   } catch (error) {
     document.getElementById(`dm-${id}`)?.remove();
     return { ok: false, error: `The diagram has a mistake. ${String((error as Error).message).split("\n").slice(0, 3).join(" ")}` };
