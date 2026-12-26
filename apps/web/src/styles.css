@@ -82,7 +82,26 @@ dialog .actions { justify-content: flex-end; }
 .paper h3 { font-size: 1.2rem; }
 .paper :is(ul, ol) { padding-left: 1.6rem; }
 .paper li p { margin: 0; }
-.paper mark { background: #f6dda9; color: inherit; padding: 0 .1em; }
+.paper mark { background: #fbea8c; color: inherit; padding: 0 .1em; }
+.paper mark[data-color="green"] { background: #cdebb9; }
+.paper mark[data-color="blue"] { background: #c4e4f7; }
+.paper mark[data-color="pink"] { background: #f9d0df; }
+.paper mark[data-color="orange"] { background: #fbd3ab; }
+.paper mark[data-color="purple"] { background: #e2d3f5; }
+.paper span[data-color="red"] { color: #b3261e; }
+.paper span[data-color="orange"] { color: #a04e00; }
+.paper span[data-color="green"] { color: #2c6e33; }
+.paper span[data-color="blue"] { color: #1c55a5; }
+.paper span[data-color="purple"] { color: #6b3aa8; }
+.paper span[data-color="pink"] { color: #a8296b; }
+/* A coloured heading is drawn as a boxed label, as in hand-made study notes. */
+.paper :is(h1, h2, h3) span[data-color] { border: 2px solid; padding: 0 .35em; box-decoration-break: clone; }
+.tint-yellow .paper { --paper: #fdf6c9; }
+.tint-green .paper { --paper: #eaf6e3; }
+.tint-blue .paper { --paper: #e8f3fc; }
+.tint-pink .paper { --paper: #fdeaf1; }
+.tint-purple .paper { --paper: #f1ebfa; }
+.tint-white .paper { --paper: #fff; }
 .paper ul[data-type="taskList"] { padding: 0; list-style: none; }
 .paper ul[data-type="taskList"] li { display: flex; gap: .6rem; }
 .paper ul[data-type="taskList"] label { display: flex; align-items: center; height: var(--rule); }

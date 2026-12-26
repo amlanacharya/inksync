@@ -3,6 +3,8 @@ import { readVisual, upgradeNotebook } from "./model.ts";
 import type { VisualData } from "./visuals.ts";
 import { fromMarkdown, nodeToMarkdown, rawNode, toMarkdown, type PageContent } from "./page.ts";
 import { parse } from "./markdown.ts";
+import type { Nodes } from "mdast";
+import { isOneOf, PAGE_COLORS } from "./colors.ts";
 
 export type Files = Record<string, Uint8Array>;
 export type NotebookContent = { id: string; title: string; pages: { id: string; title: string; content: PageContent }[]; assets: { path: string; bytes: Uint8Array }[] };
@@ -74,7 +76,7 @@ export const exportNotebook = (notebook: NotebookContent, previous: Files = {}):
     });
     files[`pages/${name}.md`] = encode(md);
     files[`pages/${name}.blocks.json`] = json({ schema_version: 1, id, blocks: reidentify(old ? JSON.parse(decode(old)).blocks : [], blocks, (n) => `b-${hash(`${id}:${n}:${blocks[n]!.sha256}`).slice(0, 16)}`) });
-    return { id, title, path: `pages/${name}.md` };
+    return { id, title, path: `pages/${name}.md`, ...(content.color ? { color: content.color } : {}) };
   });
   notebook.assets.forEach((a) => { files[a.path] ??= a.bytes; });
   files["notebook.json"] = json({ schema_version: 2, id: notebook.id, title: notebook.title, paper: "ruled", pages });
@@ -83,7 +85,9 @@ export const exportNotebook = (notebook: NotebookContent, previous: Files = {}):
 
 const titleIn = (md: string) => {
   const first = parse(md).children.find((n) => n.type === "heading");
-  return first && first.type === "heading" ? first.children.map((c) => ("value" in c ? c.value : "")).join("").trim() : "";
+  // Colour tags are HTML nodes, which are no part of a title.
+  const plain = (n: Nodes): string => (n.type === "html" ? "" : "value" in n ? n.value : "children" in n ? n.children.map(plain).join("") : "");
+  return first ? plain(first).trim() : "";
 };
 const baseName = (path: string) => path.replace(/^.*\//, "");
 
@@ -117,7 +121,7 @@ export const importNotebook = (files: Files, fallbackTitle: string): NotebookCon
   }
 
   let title = fallbackTitle;
-  let listed: { title: string; path: string }[] | null = null;
+  let listed: { title: string; path: string; color?: unknown }[] | null = null;
   if (manifestPath) {
     const manifest = upgradeNotebook(JSON.parse(decode(files[manifestPath]!)), (path) => (at(path) ? titleIn(decode(at(path)!)) : "") || baseName(path).replace(/\.md$/, ""));
     title = manifest.title;
@@ -126,7 +130,7 @@ export const importNotebook = (files: Files, fallbackTitle: string): NotebookCon
   listed ??= paths.filter((p) => /\.(md|markdown)$/i.test(p)).map((path) => ({ path, title: titleIn(decode(files[path]!)) || baseName(path).replace(/\.(md|markdown)$/i, "") }));
 
   const assets = new Map<string, Uint8Array>();
-  const pages = listed.flatMap(({ title: pageTitle, path }) => {
+  const pages = listed.flatMap(({ title: pageTitle, path, color }) => {
     const bytes = at(path);
     if (!bytes) { warnings.push(`${path} is listed but missing.`); return []; }
     const md = decode(bytes).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
@@ -134,6 +138,7 @@ export const importNotebook = (files: Files, fallbackTitle: string): NotebookCon
     try { content = fromMarkdown(md, definitions, () => `v-${randomUUID()}`); }
     catch { content = { nodes: [rawNode(md)], visuals: {}, warnings: [`${path} could not be read and is kept as source.`] }; }
     warnings.push(...content.warnings);
+    if (isOneOf(PAGE_COLORS, color)) content.color = color;
     // The stored drawing is kept as the visual's picture until it is rendered again.
     for (const v of Object.values(content.visuals)) {
       const definition = definitions[v.id] as { fallback?: string } | undefined;

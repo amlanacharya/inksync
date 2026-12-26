@@ -2,12 +2,13 @@ import { getSchema } from "@tiptap/core";
 import { prosemirrorJSONToYXmlFragment, yXmlFragmentToProsemirrorJSON } from "@tiptap/y-tiptap";
 import type { RootContent } from "mdast";
 import * as Y from "yjs";
+import { isOneOf, PAGE_COLORS, type PageColor } from "./colors.ts";
 import { blockToJson, jsonToMarkdown, parse, type JsonNode } from "./markdown.ts";
 import { readVisual, visualToMarkdown } from "./model.ts";
 import { schemaExtensions } from "./schema.ts";
 import { patchVisual, readVisualData, type VisualData } from "./visuals.ts";
 
-export type PageContent = { nodes: JsonNode[]; visuals: Record<string, VisualData>; warnings: string[] };
+export type PageContent = { nodes: JsonNode[]; visuals: Record<string, VisualData>; warnings: string[]; color?: PageColor };
 
 const FRAGMENT = "default";
 let schema: ReturnType<typeof getSchema> | undefined;
@@ -17,11 +18,13 @@ export const readDoc = (doc: Y.Doc): PageContent => {
   const nodes: JsonNode[] = (yXmlFragmentToProsemirrorJSON(doc.getXmlFragment(FRAGMENT)).content ?? []) as JsonNode[];
   const ids = JSON.stringify(nodes).matchAll(/"type":"visual","attrs":\{"id":"([^"]+)"/g);
   const visuals = Object.fromEntries([...ids].flatMap(([, id]) => { const v = readVisualData(doc, id!); return v ? [[id!, v]] : []; }));
-  return { nodes, visuals, warnings: [] };
+  const color = doc.getMap("page").get("color");
+  return { nodes, visuals, warnings: [], ...(isOneOf(PAGE_COLORS, color) ? { color } : {}) };
 };
 
-export const writeDoc = ({ nodes, visuals }: PageContent): Y.Doc => {
+export const writeDoc = ({ nodes, visuals, color }: PageContent): Y.Doc => {
   const doc = new Y.Doc();
+  if (color) doc.getMap("page").set("color", color);
   const content = nodes.length ? nodes : [{ type: "paragraph" }];
   prosemirrorJSONToYXmlFragment(editorSchema(), { type: "doc", content }, doc.getXmlFragment(FRAGMENT));
   Object.values(visuals).forEach((v) => patchVisual(doc, v.id, v));

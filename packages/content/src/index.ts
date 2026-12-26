@@ -1,3 +1,4 @@
+export * from "./colors.ts";
 export * from "./markdown.ts";
 export * from "./model.ts";
 export * from "./notebook.ts";

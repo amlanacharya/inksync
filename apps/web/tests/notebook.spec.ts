@@ -125,6 +125,33 @@ test("offers an install's own handwriting font and remembers the choice", async 
   expect(await family()).not.toContain("My Hand");
 });
 
+test("colours text, highlights, boxes a heading and tints the page", async ({ app, page }) => {
+  await app.signUp(page);
+  await createNotebook(page, "Colours");
+  // The editor hears of a keyboard selection a moment later, and no person reaches the list that quickly.
+  const pick = async (name: string, value: string) => { await page.waitForTimeout(100); await page.getByRole("combobox", { name }).selectOption(value); };
+  await paper(page).pressSequentially("Challenges");
+  await page.getByRole("button", { name: "Heading 2" }).click();
+  await paper(page).press("Shift+Home");
+  await pick("Text colour", "red");
+  const word = paper(page).locator('h2 span[data-color="red"]');
+  await expect(word).toHaveCSS("border-top-style", "solid");
+  await paper(page).press("End");
+  await paper(page).press("Enter");
+  await paper(page).pressSequentially("border security");
+  await paper(page).press("Shift+Home");
+  await pick("Highlight colour", "green");
+  await expect(paper(page).locator('mark[data-color="green"]')).toHaveText("border security");
+  await pick("Page colour", "blue");
+  const background = () => paper(page).evaluate((e) => getComputedStyle(e).backgroundImage);
+  expect(await background()).toContain("rgb(232, 243, 252)");
+  await expect(saveState(page)).toHaveText("Saved");
+  await page.reload();
+  await expect(word).toHaveText("Challenges");
+  await expect(paper(page).locator('mark[data-color="green"]')).toHaveText("border security");
+  expect(await background()).toContain("rgb(232, 243, 252)");
+});
+
 test("S1.4: nothing is lost when the server is killed while typing", async ({ app, page, browser }) => {
   await app.signUp(page);
   await createNotebook(page, "Crash");

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Raise this whenever the editor gains a node or mark. The server refuses older clients, because their editor
 // would delete content it does not know.
-export const EDITOR_SCHEMA = 2;
+export const EDITOR_SCHEMA = 3;
 export const RECOVERY_DAYS = 30;
 
 export const Title = z.string().trim().min(1).max(200);

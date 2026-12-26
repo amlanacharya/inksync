@@ -1,3 +1,4 @@
+import { HIGHLIGHT_COLORS, isOneOf, PAGE_COLORS, TEXT_COLORS } from "@inksync/content/colors";
 import { schemaExtensions } from "@inksync/content/schema";
 import { patchVisual } from "@inksync/content/visuals";
 import { Collaboration } from "@tiptap/extension-collaboration";
@@ -6,7 +7,7 @@ import { InlineMath } from "@tiptap/extension-mathematics";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import "katex/dist/katex.min.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Doc } from "yjs";
 import { Pagination } from "./pagination.ts";
 import { Dialog } from "./ui.tsx";
@@ -68,7 +69,20 @@ const GROUPS: { name: string; when?: (e: Editor) => boolean; tools: Tool[] }[] =
 ];
 
 // Tiptap returns focus one frame later, which would drop keys typed straight after a command, so focus is moved first.
-const Toolbar = ({ editor, insert, formula }: { editor: Editor; insert: (kind: Kind) => void; formula: () => void }) => {
+const label = (name: string) => name[0]!.toUpperCase() + name.slice(1);
+// A list that applies what is picked. "none" takes the colour off again.
+const Colors = ({ name, none, names, value, disabled, pick }: { name: string; none: string; names: readonly string[]; value: string; disabled: boolean; pick: (color: string | null) => void }) => (
+  <select aria-label={name} value={value} disabled={disabled} onChange={(e) => pick(e.target.value === "none" ? null : e.target.value)}>
+    <option value="" disabled hidden>{name}</option>
+    <option value="none">{none}</option>
+    {names.map((n) => <option key={n} value={n}>{label(n)}</option>)}
+  </select>
+);
+
+const Toolbar = ({ editor, insert, formula, pageColor, setPageColor }: { editor: Editor; insert: (kind: Kind) => void; formula: () => void; pageColor: string; setPageColor: (color: string | null) => void }) => {
+  const colors = useEditorState({
+    editor, selector: ({ editor: e }) => ({ text: String(e.getAttributes("textColor").color ?? ""), highlight: String(e.getAttributes("highlight").color ?? "") }),
+  });
   const groups = useEditorState({
     editor,
     selector: ({ editor: e }) => GROUPS.map((g) => ({ shown: g.when?.(e) ?? true, tools: g.tools.map((t) => ({ active: t.active?.(e), enabled: t.enabled?.(e) ?? true })) })),
@@ -83,6 +97,13 @@ const Toolbar = ({ editor, insert, formula }: { editor: Editor; insert: (kind: K
           ))}
         </div>
       ))}
+      <div role="group" aria-label="Colours">
+        <Colors name="Text colour" none="Default text" names={TEXT_COLORS} value={colors.text} disabled={!editor.isEditable}
+          pick={(color) => { editor.view.focus(); const c = editor.chain(); (color ? c.setMark("textColor", { color }) : c.unsetMark("textColor")).run(); }} />
+        <Colors name="Highlight colour" none="No highlight" names={["yellow", ...HIGHLIGHT_COLORS]} value={colors.highlight} disabled={!editor.isEditable}
+          pick={(color) => { editor.view.focus(); const c = editor.chain(); (color ? c.setMark("highlight", { color: color === "yellow" ? null : color }) : c.unsetMark("highlight")).run(); }} />
+        <Colors name="Page colour" none="Cream page" names={PAGE_COLORS} value={pageColor} disabled={!editor.isEditable} pick={setPageColor} />
+      </div>
       <div role="group" aria-label="Insert">
         <button onClick={formula} disabled={!editor.isEditable}>Formula</button>
         <select aria-label="Insert a visual" value="" disabled={!editor.isEditable} onChange={(e) => insert(e.target.value as Kind)}>
@@ -119,7 +140,14 @@ export const PageEditor = ({ document, notebookId, title, editable, layout }: { 
   }, [document]);
   if (editor && editor.isEditable !== editable) queueMicrotask(() => editor.setEditable(editable));
   useEffect(() => { editor?.view.dispatch(editor.state.tr.setMeta("layout", layout)); }, [editor, layout]);
+  // The page's colour is kept in the page document, so it is saved and shared like the text.
+  const settings = useMemo(() => document.getMap("page"), [document]);
+  const stored = useSyncExternalStore(
+    useCallback((changed: () => void) => { settings.observe(changed); return () => settings.unobserve(changed); }, [settings]),
+    () => settings.get("color"));
+  const pageColor = isOneOf(PAGE_COLORS, stored) ? stored : "";
   if (!editor) return null;
+  const setPageColor = (color: string | null) => { if (color) settings.set("color", color); else settings.delete("color"); };
   const insert = (kind: Kind) => {
     const id = shortId();
     patchVisual(document, id, { schema_version: 2, type: kind, caption: "", payload: initialPayload(kind) });
@@ -133,8 +161,8 @@ export const PageEditor = ({ document, notebookId, title, editable, layout }: { 
   };
   return (
     <VisualContext.Provider value={context}>
-      <Toolbar editor={editor} insert={insert} formula={() => setFormula({ latex: "", at: null })} />
-      <EditorContent editor={editor} className={`desk ${layout}`} />
+      <Toolbar editor={editor} insert={insert} formula={() => setFormula({ latex: "", at: null })} pageColor={pageColor} setPageColor={setPageColor} />
+      <EditorContent editor={editor} className={`desk ${layout}${pageColor ? ` tint-${pageColor}` : ""}`} />
       {formula && <FormulaDialog formula={formula} onSave={save} onClose={() => setFormula(null)} />}
     </VisualContext.Provider>
   );

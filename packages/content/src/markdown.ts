@@ -5,6 +5,7 @@ import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import { unified } from "unified";
+import { HIGHLIGHT_COLORS, isOneOf, TEXT_COLORS } from "./colors.ts";
 
 // remark is the only Markdown parser and writer. The editor's JSON is converted to and from its syntax tree.
 export type JsonMark = { type: string; attrs?: Record<string, unknown> };
@@ -39,11 +40,16 @@ const literal = (value: string) => value.replaceAll(EQUALS, "\\=");
 
 const text = (value: string, marks: JsonMark[]): JsonNode => ({ type: "text", text: value, ...(marks.length ? { marks } : {}) });
 
+// Coloured text and coloured highlights are written as these two inline tags. Any other HTML stays as source.
+const OPEN = /^<(span|mark) data-color="([a-z]+)">$/;
+const COLORED = { span: { type: "textColor", names: TEXT_COLORS as readonly string[] }, mark: { type: "highlight", names: HIGHLIGHT_COLORS as readonly string[] } };
+
 // ==highlight== is not part of GFM, so it is found in the text around and between other inline nodes.
 const inline = (nodes: PhrasingContent[], marks: JsonMark[]): JsonNode[] => {
   const out: JsonNode[] = [];
   let lit = false;
-  const now = () => (lit ? [...marks, { type: "highlight" }] : marks);
+  const tags: { tag: string; mark: JsonMark }[] = [];
+  const now = () => [...marks, ...(lit ? [{ type: "highlight" }] : []), ...tags.map((t) => t.mark)];
   const add = (type: string, child: PhrasingContent & { children: PhrasingContent[] }, attrs?: Record<string, unknown>) =>
     out.push(...inline(child.children, [...now(), { type, ...(attrs ? { attrs } : {}) }]));
   for (const node of nodes) {
@@ -59,9 +65,18 @@ const inline = (nodes: PhrasingContent[], marks: JsonMark[]): JsonNode[] => {
       case "inlineMath": out.push({ type: "inlineMath", attrs: { latex: node.value } }); break;
       case "image": out.push({ type: "image", attrs: { src: node.url, alt: node.alt ?? null, title: node.title ?? null } }); break;
       case "break": out.push({ type: "hardBreak" }); break;
+      case "html": {
+        const [, tag, color] = OPEN.exec(node.value) ?? [];
+        const kind = tag ? COLORED[tag as keyof typeof COLORED] : undefined;
+        if (kind && isOneOf(kind.names, color)) tags.push({ tag: tag!, mark: { type: kind.type, attrs: { color } } });
+        else if (node.value === `</${tags.at(-1)?.tag}>`) tags.pop();
+        else throw new Unsupported("html");
+        break;
+      }
       default: throw new Unsupported(node.type);
     }
   }
+  if (tags.length) throw new Unsupported("unclosed tag");
   return out;
 };
 
@@ -106,15 +121,27 @@ export const blockToJson = (source: string): JsonNode | null => {
   }
 };
 
-const MARKS = ["link", "highlight", "bold", "italic", "strike", "code"];
+const MARKS = ["link", "highlight", "textColor", "bold", "italic", "strike", "code"];
 
-// Neighbouring runs that share a mark become one element, outermost mark first.
-const phrasing = (nodes: JsonNode[], depth = 0): PhrasingContent[] => {
+const sameMark = (mark: JsonMark) => (n: JsonNode) =>
+  n.marks?.some((x) => x.type === mark.type && x.attrs?.href === mark.attrs?.href && (x.attrs?.color ?? null) === (mark.attrs?.color ?? null));
+
+// Neighbouring runs that share a mark become one element. The mark that reaches furthest goes outermost, so that
+// no mark inside it is skipped. Ties go by the order of MARKS, and code is always innermost.
+const phrasing = (nodes: JsonNode[], applied: string[] = []): PhrasingContent[] => {
   const out: PhrasingContent[] = [];
   for (let i = 0; i < nodes.length;) {
     const node = nodes[i]!;
-    const name = MARKS.slice(depth).find((m) => node.marks?.some((x) => x.type === m));
-    if (!name) {
+    let mark: JsonMark | undefined;
+    let end = i + 1;
+    for (const name of MARKS.filter((m) => !applied.includes(m) && (m !== "code" || !mark))) {
+      const found = node.marks?.find((x) => x.type === name);
+      if (!found) continue;
+      let to = i + 1;
+      while (to < nodes.length && sameMark(found)(nodes[to]!)) to++;
+      if (!mark || to > end) [mark, end] = [found, to];
+    }
+    if (!mark) {
       if (node.type === "text") out.push({ type: "text", value: node.text!.replaceAll("==", `=${EQUALS}`) });
       else if (node.type === "hardBreak") out.push({ type: "break" });
       else if (node.type === "inlineMath") out.push({ type: "inlineMath", value: String(node.attrs!.latex) });
@@ -122,15 +149,16 @@ const phrasing = (nodes: JsonNode[], depth = 0): PhrasingContent[] => {
       i++;
       continue;
     }
-    const mark = node.marks!.find((x) => x.type === name)!;
-    const same = (n: JsonNode) => n.marks?.some((x) => x.type === name && x.attrs?.href === mark.attrs?.href);
-    let end = i + 1;
-    while (end < nodes.length && same(nodes[end]!)) end++;
+    const name = mark.type;
     const run = nodes.slice(i, end);
-    const inner = () => phrasing(run, MARKS.indexOf(name) + 1);
+    const inner = () => phrasing(run, [...applied, name]);
     if (name === "code") out.push({ type: "inlineCode", value: run.map((n) => n.text).join("") });
     else if (name === "link") out.push({ type: "link", url: String(mark.attrs!.href), title: (mark.attrs!.title as string) ?? null, children: inner() });
-    else if (name === "highlight") out.push({ type: "html", value: "==" }, ...inner(), { type: "html", value: "==" });
+    else if (name === "highlight" && !mark.attrs?.color) out.push({ type: "html", value: "==" }, ...inner(), { type: "html", value: "==" });
+    else if (name === "highlight" || name === "textColor") {
+      const tag = name === "highlight" ? "mark" : "span";
+      out.push({ type: "html", value: `<${tag} data-color="${mark.attrs!.color}">` }, ...inner(), { type: "html", value: `</${tag}>` });
+    }
     else out.push({ type: name === "bold" ? "strong" : name === "italic" ? "emphasis" : "delete", children: inner() });
     i = end;
   }

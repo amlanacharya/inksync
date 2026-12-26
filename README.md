@@ -6,6 +6,7 @@ Working today:
 
 - Sign-in, notebooks and pages, typed notes with a handwriting-style font, and saving that survives a server crash
 - A continuous view and a sheet view
+- Text colours, highlight colours, page colours, and boxed labels for coloured headings
 - Your own handwriting as a font, if you add one
 - Equations, graphs with sliders, vectors, charts, Mermaid diagrams, SVG pictures, sketches, wireframes and handwriting
 - Markdown import and zip export, a local Git history for every notebook, and search
