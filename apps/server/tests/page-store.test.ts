@@ -13,7 +13,7 @@ let db: pg.Pool;
 beforeAll(async () => {
   database = await testDatabase();
   db = connect(database.url);
-  await migrateAuth(createAuth(db, { publicUrl: ORIGIN, secret: "x".repeat(32), signUp: "open", port: 0, host: "", databaseUrl: "", trustProxy: false, webRoot: null }));
+  await migrateAuth(createAuth(db, { publicUrl: ORIGIN, secret: "x".repeat(32), signUp: "open", port: 0, host: "", databaseUrl: "", trustProxy: false, webRoot: null, dataDir: "/nonexistent", snapshotSeconds: 0 }));
   await Promise.all([migrate(db), migrate(db)]);
   await db.query(`insert into "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") values ('u', 'U', 'u@example.org', false, now(), now())`);
 });

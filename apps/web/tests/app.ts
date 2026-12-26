@@ -1,5 +1,8 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createServer, type AddressInfo } from "node:net";
 import { test as base, expect, type Page } from "@playwright/test";
 import pg from "pg";
@@ -27,10 +30,11 @@ export const test = base.extend<{ app: App }>({
     const port = await freePort();
     const url = `http://127.0.0.1:${port}`;
     let child: ChildProcess | undefined;
+    const data = await mkdtemp(join(tmpdir(), "inksync-e2e-"));
     const start = async () => {
       child = spawn(process.execPath, ["src/main.ts"], {
         cwd: new URL("../../server", import.meta.url).pathname, stdio: "ignore",
-        env: { ...process.env, PORT: String(port), PUBLIC_URL: url, DATABASE_URL: database.href, AUTH_SECRET: "e2e-secret-that-is-long-enough-0000", SIGN_UP: "open", WEB_ROOT: new URL("../dist", import.meta.url).pathname },
+        env: { ...process.env, PORT: String(port), PUBLIC_URL: url, DATABASE_URL: database.href, AUTH_SECRET: "e2e-secret-that-is-long-enough-0000", SIGN_UP: "open", DATA_DIR: data, SNAPSHOT_SECONDS: "1", WEB_ROOT: new URL("../dist", import.meta.url).pathname },
       });
       await expect.poll(() => fetch(`${url}/api/health`).then((r) => r.ok, () => false), { timeout: 15_000 }).toBe(true);
     };
@@ -49,6 +53,7 @@ export const test = base.extend<{ app: App }>({
     await start();
     await use({ url, db, start, kill, signUp });
     await kill();
+    await rm(data, { recursive: true, force: true });
     await db.end();
     await admin.query(`drop database ${name} with (force)`);
     await admin.end();

@@ -1,4 +1,4 @@
-import { RECOVERY_DAYS, type Change, type Notebook } from "@inksync/shared";
+import { RECOVERY_DAYS, type Change, type Notebook, type SearchResult } from "@inksync/shared";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, messageFor } from "./api.ts";
 import { go } from "./route.ts";
@@ -29,6 +29,20 @@ export const Library = ({ onSignedOut }: { onSignedOut: () => void }) => {
   }, [onSignedOut]);
   useEffect(() => { document.title = "InkSync"; void run(async () => {}); }, [run]);
 
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<SearchResult[] | null>(null);
+  const [imported, setImported] = useState<string | null>(null);
+  useEffect(() => {
+    if (!query.trim()) { setFound(null); return; }
+    let current = true;
+    const timer = setTimeout(() => api.search(query.trim()).then((r) => { if (current) setFound(r); }, (e) => setProblem(messageFor(e))), 250);
+    return () => { current = false; clearTimeout(timer); };
+  }, [query]);
+  const importFile = (file: File) => run(async () => {
+    const result = await api.importFile(file);
+    setImported(result.warnings.join(" "));
+    if (!result.warnings.length) go(`/n/${result.notebookId}/p/${result.pageId}`);
+  });
   const change = (n: Notebook, c: Change) => run(() => api.changeNotebook(n.id, c));
   const shown = notebooks?.filter((n) => shelfOf(n) === shelf);
   return (
@@ -40,9 +54,18 @@ export const Library = ({ onSignedOut }: { onSignedOut: () => void }) => {
       <main>
         <nav aria-label="Shelves">
           {(Object.keys(SHELVES) as Shelf[]).map((s) => <button key={s} aria-current={s === shelf ? "page" : undefined} onClick={() => setShelf(s)}>{SHELVES[s]}</button>)}
+          <label className="button import">Import<input type="file" accept=".md,.markdown,.zip" aria-label="Import a notebook" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void importFile(file); }} /></label>
           <button className="primary" onClick={() => setOpen({ kind: "create" })}>New notebook</button>
         </nav>
+        <label className="search">Search notes<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
         <Problem text={problem} />
+        {imported && <p className="notice" role="alert">Imported with warnings. {imported}</p>}
+        {found && <section aria-label="Search results">
+          {found.length === 0 ? <p className="empty">Nothing matches.</p> : <ul className="found">{found.map((r) => (
+            <li key={r.pageId}><a href={`/n/${r.notebookId}/p/${r.pageId}`} onClick={(e) => { e.preventDefault(); go(`/n/${r.notebookId}/p/${r.pageId}`); }}>{r.pageTitle}</a>
+              <small>{r.notebookTitle}</small><span>{r.snippet}</span></li>
+          ))}</ul>}
+        </section>}
         {!shown && !problem && <p role="status">Loading your notebooks</p>}
         {shown?.length === 0 && <p className="empty">{shelf === "active" ? "No notebooks yet. Create one to start writing." : `Nothing here.${shelf === "deleted" ? ` Deleted notebooks can be recovered for ${RECOVERY_DAYS} days.` : ""}`}</p>}
         <ul className="covers">

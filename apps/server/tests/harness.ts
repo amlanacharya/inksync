@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
 import { EDITOR_SCHEMA } from "@inksync/shared";
 import pg from "pg";
@@ -25,7 +27,7 @@ export const testDatabase = async () => {
 export const startApp = async (databaseUrl: string, overrides: Partial<Config> = {}) => {
   const running = await createApp({
     port: 0, host: "127.0.0.1", databaseUrl, publicUrl: ORIGIN, secret: "test-secret-that-is-long-enough-000", signUp: "open",
-    trustProxy: true, webRoot: null, ...overrides,
+    trustProxy: true, webRoot: null, dataDir: join(tmpdir(), `inksync-test-${randomUUID()}`), snapshotSeconds: 0, ...overrides,
   }, { logger: false });
   await running.app.listen({ port: 0, host: "127.0.0.1" });
   return { ...running, port: (running.app.server.address() as AddressInfo).port };
@@ -36,6 +38,7 @@ let address = 1;
 export const person = (server: Running) => {
   let cookie = "";
   const ip = `10.0.0.${address++}`;
+  const raw = (url: string) => server.app.inject({ method: "GET", url, headers: { origin: ORIGIN, cookie, "x-forwarded-for": ip } });
   const call = async (method: "GET" | "POST" | "PATCH", url: string, body?: unknown, headers: Record<string, string> = {}) => {
     const response = await server.app.inject({ method, url, headers: { origin: ORIGIN, cookie, "x-forwarded-for": ip, ...headers }, ...(body === undefined ? {} : { payload: body as object }) });
     const set = [response.headers["set-cookie"] ?? []].flat();
@@ -57,7 +60,7 @@ export const person = (server: Running) => {
     provider.attach();
     return { provider, document, events, close: () => { provider.destroy(); websocketProvider.destroy(); } };
   };
-  return { call, signUp, open };
+  return { call, raw, signUp, open };
 };
 
 export const until = async (check: () => boolean, what: string, ms = 5_000) => {

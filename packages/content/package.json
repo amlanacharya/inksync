@@ -1,0 +1,38 @@
+{
+  "name": "@inksync/content",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts",
+    "./schema": "./src/schema.ts",
+    "./visuals": "./src/visuals.ts",
+    "./svg": "./src/svg.ts"
+  },
+  "dependencies": {
+    "dompurify": "3.5.2",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-highlight": "3.35.3",
+    "@tiptap/extension-image": "3.35.3",
+    "@tiptap/extension-list": "3.35.3",
+    "@tiptap/extension-mathematics": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "@tiptap/y-tiptap": "3.3.3",
+    "fflate": "0.8.4",
+    "remark-frontmatter": "5.0.0",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "remark-parse": "11.0.0",
+    "remark-stringify": "11.0.0",
+    "unified": "11.0.5",
+    "yjs": "13.6.33",
+    "zod": "4.6.7"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}

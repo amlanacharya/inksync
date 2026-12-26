@@ -25,7 +25,16 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "y-protocols": "1.0.7",
-    "yjs": "13.6.33"
+    "yjs": "13.6.33",
+    "@inksync/content": "0.0.0",
+    "@inksync/math": "0.0.0",
+    "@tiptap/extension-mathematics": "3.35.3",
+    "dompurify": "3.5.2",
+    "katex": "0.18.10",
+    "mermaid": "13.0.0",
+    "perfect-freehand": "1.2.3",
+    "@excalidraw/excalidraw": "0.18.1",
+    "@tiptap/extensions": "3.35.3"
   },
   "devDependencies": {
     "pg": "8.23.1"
