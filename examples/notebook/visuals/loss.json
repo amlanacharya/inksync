@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "loss",
+  "type": "function_plot",
+  "expression": "a*(x-b)^2",
+  "parameters": {
+    "a": 1,
+    "b": 2
+  },
+  "domain": [
+    -1,
+    5
+  ],
+  "caption": "Quadratic loss; minimum at x=b"
+}

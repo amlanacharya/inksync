@@ -1,0 +1,70 @@
+{
+  "caveat": {
+    "license": "SIL Open Font License, Version 1",
+    "missing": {
+      "math": "√∑∫∞π",
+      "greek": "αβγδθλσ∇",
+      "arrows": "→←↑↓",
+      "devanagari": "कखगघचजटडतदनपबमयरलवसह"
+    },
+    "ligatureFeatures": [
+      "calt",
+      "liga"
+    ],
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "kalam": {
+    "license": "SIL Open Font License, Version 1",
+    "missing": {
+      "greek": "αβγδθλμσ∇",
+      "arrows": "→←↑↓"
+    },
+    "ligatureFeatures": [
+      "liga"
+    ],
+    "weights": [
+      "300",
+      "400",
+      "700"
+    ]
+  },
+  "patrick-hand": {
+    "license": "SIL Open Font License, Version 1",
+    "missing": {
+      "greek": "αβγδθσ∇",
+      "arrows": "→←↑↓",
+      "devanagari": "कखगघचजटडतदनपबमयरलवसह",
+      "rupee": "₹"
+    },
+    "ligatureFeatures": [
+      "liga"
+    ],
+    "weights": [
+      "400"
+    ]
+  },
+  "shantell-sans": {
+    "license": "SIL Open Font License, Version 1",
+    "missing": {
+      "greek": "αβγδθλμσ∇",
+      "devanagari": "कखगघचजटडतदनपबमयरलवसह"
+    },
+    "ligatureFeatures": [
+      "calt",
+      "liga"
+    ],
+    "weights": [
+      "300",
+      "400",
+      "500",
+      "600",
+      "700",
+      "800"
+    ]
+  }
+}

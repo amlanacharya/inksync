@@ -1,0 +1,7 @@
+{
+  "expected": "Le débit réel dépasse la capacité prévue; café, élève, où, déjà vu.",
+  "guessed": "Le dťbit rťel dťpasse la capacitť prťvue; cafť, ťlŤve, oý, dťjŗ vu.",
+  "warnings": [
+    "encoding_guessed:mac_latin2"
+  ]
+}

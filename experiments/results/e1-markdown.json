@@ -1,0 +1,72 @@
+[
+  {
+    "fixture": "constructs.md",
+    "blocks": 12,
+    "changedByTiptapAlone": 1,
+    "keptAsSource": 1,
+    "examples": [
+      {
+        "type": "yaml",
+        "in": "---\ntitle: Vectors\ntags: [math, ml]\n---",
+        "out": "---\n\n## title: Vectors\ntags: \\[math, ml\\]"
+      }
+    ]
+  },
+  {
+    "fixture": "unsupported.md",
+    "blocks": 14,
+    "changedByTiptapAlone": 7,
+    "keptAsSource": 9,
+    "examples": [
+      {
+        "type": "footnoteDefinition",
+        "in": "[^1]: The footnote body.",
+        "out": "\\[^1\\]: The footnote body."
+      },
+      {
+        "type": "definition",
+        "in": "[ref]: https://example.org/reference \"Reference\"",
+        "out": ""
+      },
+      {
+        "type": "html",
+        "in": "<!-- author note: keep me -->",
+        "out": "&lt;!-- author note: keep me --&gt;"
+      },
+      {
+        "type": "html",
+        "in": "<details>\n<summary>Proof</summary>",
+        "out": "Proof"
+      },
+      {
+        "type": "html",
+        "in": "</details>",
+        "out": ""
+      },
+      {
+        "type": "paragraph",
+        "in": "Inline <kbd>Ctrl</kbd> and <span data-x=\"1\">span</span> and H<sub>2</sub>O.",
+        "out": "Inline Ctrl and span and H2O."
+      },
+      {
+        "type": "paragraph",
+        "in": "Price is $5 and $10 today.",
+        "out": "Price is $5 and$10 today."
+      }
+    ]
+  },
+  {
+    "fixture": "gradient.md",
+    "blocks": 9,
+    "changedByTiptapAlone": 0,
+    "keptAsSource": 0,
+    "examples": []
+  },
+  {
+    "fixture": "imported.md",
+    "blocks": 6,
+    "changedByTiptapAlone": 0,
+    "keptAsSource": 0,
+    "examples": []
+  }
+]

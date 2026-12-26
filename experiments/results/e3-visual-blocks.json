@@ -1,0 +1,31 @@
+{
+  "outdatedClient": {
+    "perTypeNodeSurvives": false
+  },
+  "genericNode": {
+    "survives": true
+  },
+  "shapes": {
+    "wholeObject": {
+      "x": 50,
+      "label": "Query"
+    },
+    "perProperty": {
+      "x": 50,
+      "label": "Search"
+    }
+  },
+  "sameParameter": [
+    {
+      "key": "a",
+      "kept": 3,
+      "replaced": 4
+    }
+  ],
+  "handwriting": {
+    "strokes": 500,
+    "points": 30000,
+    "yjsBytes": 605411,
+    "jsonBytes": 563891
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "type": {
+      "type": "string"
+    },
+    "caption": {
+      "default": "",
+      "type": "string"
+    },
+    "description": {
+      "description": "Plain text for screen readers and AI tools",
+      "type": "string"
+    },
+    "fallback": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "source_name": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "locator": {
+          "type": "string",
+          "description": "Page, section or line range in the source"
+        },
+        "converter": {
+          "type": "string"
+        },
+        "warnings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "source_name",
+        "locator"
+      ],
+      "additionalProperties": {}
+    },
+    "payload": {}
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "type",
+    "payload"
+  ],
+  "additionalProperties": {}
+}

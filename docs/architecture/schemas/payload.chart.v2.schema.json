@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "chart": {
+      "type": "string",
+      "enum": [
+        "scatter",
+        "line",
+        "bar"
+      ]
+    },
+    "series": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "x": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          },
+          "y": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "x",
+          "y"
+        ]
+      }
+    },
+    "x_label": {
+      "type": "string"
+    },
+    "y_label": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "chart",
+    "series"
+  ],
+  "additionalProperties": {}
+}
