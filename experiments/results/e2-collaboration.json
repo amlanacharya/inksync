@@ -1,0 +1,31 @@
+{
+  "stockStore": {
+    "acknowledged": 1,
+    "survivedKill": 0
+  },
+  "durableLog": {
+    "kills": 12,
+    "sent": 1622,
+    "acknowledged": 1598,
+    "lost": 0
+  },
+  "revocation": {
+    "deniedAfterMs": 56
+  },
+  "latency2": {
+    "editors": 2,
+    "samples": 120,
+    "p50ms": 3.1,
+    "p95ms": 4.8,
+    "maxMs": 7.2,
+    "network": "loopback, one container"
+  },
+  "latency10": {
+    "editors": 10,
+    "samples": 5400,
+    "p50ms": 6.2,
+    "p95ms": 11.4,
+    "maxMs": 20.2,
+    "network": "loopback, one container"
+  }
+}

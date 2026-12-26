@@ -1,0 +1,106 @@
+{
+  "hostileSvg": {
+    "script": [
+      "element script"
+    ],
+    "onload": [
+      "attribute onclick",
+      "attribute onload"
+    ],
+    "foreignObject": [
+      "element foreignObject"
+    ],
+    "externalImage": [
+      "attribute href"
+    ],
+    "legacyImage": [
+      "attribute xlink:href"
+    ],
+    "externalUse": [
+      "element use"
+    ],
+    "styleImport": [
+      "element style"
+    ],
+    "styleUrl": [
+      "attribute style"
+    ],
+    "fillUrl": [
+      "attribute fill"
+    ],
+    "javascriptLink": [
+      "element a"
+    ],
+    "animatedLink": [
+      "element a",
+      "element animate"
+    ],
+    "nestedSvgData": [
+      "attribute href"
+    ]
+  },
+  "mermaid": {
+    "exampleWidth": 300,
+    "keptStyles": false,
+    "hostileErrors": {
+      "click": null,
+      "callback": null,
+      "html": null,
+      "directive": null,
+      "css": null,
+      "styleUrl": "MermaidError: Error at line 3, column 18: Expected a line break or `;` or the end of the text, got `(`; write it as `style <node id> <styles>`, e.g. `style A fill:#f9f,stroke:#333`.\n3 |  style A fill:url(https://evil.example/s)\n  |                  ^\nExpected: a line break or `;`, the end of the text"
+    }
+  },
+  "plotting": {
+    "functionPlotText": {
+      "drawn": false,
+      "error": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self'\".\n"
+    },
+    "functionPlotOwnEvaluator": {
+      "drawn": true,
+      "error": null
+    },
+    "uplot": true,
+    "violations": [
+      "script-src eval"
+    ]
+  },
+  "pointer": [
+    {
+      "pointer": "mouse",
+      "points": 13
+    },
+    {
+      "pointer": "touch",
+      "points": 9
+    },
+    {
+      "pointer": "pen",
+      "points": 9
+    }
+  ],
+  "excalidrawUnconfigured": {
+    "hosts": [
+      "esm.sh"
+    ]
+  },
+  "excalidraw": {
+    "shapes": {
+      "from": "a",
+      "to": "b",
+      "svgLength": 35727,
+      "embedsFont": true
+    },
+    "concurrent": {
+      "ann": {
+        "x": 50,
+        "backgroundColor": "transparent"
+      },
+      "bob": {
+        "x": 50,
+        "backgroundColor": "transparent"
+      }
+    },
+    "errors": []
+  }
+}

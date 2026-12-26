@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "strokes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "minItems": 2,
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "[x, y, pressure?, milliseconds?]"
+          }
+        },
+        "required": [
+          "id",
+          "points"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "transcription": {
+      "default": "",
+      "type": "string"
+    }
+  },
+  "required": [
+    "strokes"
+  ],
+  "additionalProperties": {}
+}
