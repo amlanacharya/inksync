@@ -1,0 +1,8 @@
+{
+  "secondsWithModelLoad": 132.13,
+  "markdown": "## Vector similarity\n\nCosine similarity measures directional alignment. Cosine similarity measures directional alignment. Cosine similarity measures directional alignment. Cosine similarity measures directional alignment.\n\n## Results\n\n| Method   |   Recall |   nDCG |\n|----------|----------|--------|\n| BM25     |     0.61 |   0.48 |\n| Dense    |     0.74 |   0.59 |\n\n## Normalization\n\nUnit vectors have length one. Unit vectors have length one. Unit vectors have length one. Unit vectors have length one.\n\n<!-- image -->",
+  "pages": [
+    1,
+    2
+  ]
+}

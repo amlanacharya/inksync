@@ -1,0 +1,45 @@
+{
+  "hardware": "4 CPU cores, int8, beam 5",
+  "base.en": {
+    "loadSeconds": 0.4,
+    "read English (LibriSpeech sample)": {
+      "clips": 60,
+      "speakers": 1,
+      "words": 954,
+      "wordErrorRate": 0.086,
+      "audioSeconds": 398,
+      "secondsPerAudioSecond": 0.141,
+      "medianClipSeconds": 0.8
+    },
+    "Indian English lectures (NPTEL sample)": {
+      "clips": 60,
+      "speakers": 60,
+      "words": 1017,
+      "wordErrorRate": 0.167,
+      "audioSeconds": 439,
+      "secondsPerAudioSecond": 0.152,
+      "medianClipSeconds": 0.83
+    }
+  },
+  "small.en": {
+    "loadSeconds": 1.1,
+    "read English (LibriSpeech sample)": {
+      "clips": 60,
+      "speakers": 1,
+      "words": 954,
+      "wordErrorRate": 0.046,
+      "audioSeconds": 398,
+      "secondsPerAudioSecond": 0.319,
+      "medianClipSeconds": 1.81
+    },
+    "Indian English lectures (NPTEL sample)": {
+      "clips": 60,
+      "speakers": 60,
+      "words": 1017,
+      "wordErrorRate": 0.155,
+      "audioSeconds": 439,
+      "secondsPerAudioSecond": 0.302,
+      "medianClipSeconds": 1.95
+    }
+  }
+}
